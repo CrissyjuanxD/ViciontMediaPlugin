@@ -1,0 +1,11 @@
+name: ViciontMediaPlugin
+version: ${project.version}
+main: com.viciontmedia.ViciontMediaPlugin
+api-version: 1.21
+author: CrissyJuanXD
+description: Plugin para controlar el mod ViciontMedia.
+commands:
+  viciontmedia:
+    description: Comando principal de ViciontMedia
+    permission: viciontmedia.admin
+    aliases: [vmedia]

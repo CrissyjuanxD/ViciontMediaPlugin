@@ -1,0 +1,10 @@
+# ========================================== #
+#     Configuración de ViciontMedia          #
+# ========================================== #
+
+# Aquí puedes añadir los sonidos personalizados de tu Texture Pack.
+# Aparecerán automáticamente en el autocompletado del comando.
+custom_music:
+  - "minecraft:custom.momento_reviil"
+  - "minecraft:custom.screamer_1"
+  - "viciont:musica_boss"
