@@ -100,16 +100,18 @@ public class VctMediaCommand implements CommandExecutor, TabCompleter {
                     break;
 
                 case "videofc":
-                    if (args.length < 4) {
-                        sender.sendMessage(ChatColor.RED + "Faltan argumentos para videofc. Usa el tabulador.");
+                    if (args.length < 5) {
+                        sender.sendMessage(ChatColor.RED + "Faltan argumentos. Uso: videofc <opacity> <overlay> <fadeon/fadeoff> <url>");
                         return true;
                     }
                     int vOpacity = Integer.parseInt(args[2]);
                     boolean vOverlay = Boolean.parseBoolean(args[3]);
+                    boolean vFade = args[4].equalsIgnoreCase("fadeon");
                     StringBuilder vUrl = new StringBuilder();
-                    for (int i = 4; i < args.length; i++) vUrl.append(args[i]).append(" ");
-                    for (Player p : targets) ViciontMediaAPI.sendVideoFc(p, vUrl.toString().trim(), vOpacity, vOverlay);
-                    sender.sendMessage(ChatColor.GREEN + "[ViciontMedia] Video a pantalla completa enviado exitosamente a " + targets.size() + " jugador(es).");
+                    for (int i = 5; i < args.length; i++) vUrl.append(args[i]).append(" ");
+
+                    for (Player p : targets) ViciontMediaAPI.sendVideoFc(p, vUrl.toString().trim(), vOpacity, vOverlay, vFade);
+                    sender.sendMessage(ChatColor.GREEN + "[ViciontMedia] Video a pantalla completa enviado exitosamente.");
                     break;
 
                 case "edit":
@@ -127,11 +129,11 @@ public class VctMediaCommand implements CommandExecutor, TabCompleter {
                     boolean editOverlay = Boolean.parseBoolean(args[eOpacityIdx + 1]);
 
                     for (Player p : targets) ViciontMediaAPI.editMedia(p, editName, editDuration, editSize, editPos, editOpacity, editOverlay);
-                    sender.sendMessage(ChatColor.GREEN + "[ViciontMedia] Se ha ordenado editar '" + editName + "' para " + targets.size() + " jugador(es).");
+                    sender.sendMessage(ChatColor.GREEN + "[ViciontMedia] Se ha ordenado editar '" + editName + "'.");
                     break;
 
                 case "media":
-                    if (args.length < 6) {
+                    if (args.length < 7) {
                         sender.sendMessage(ChatColor.RED + "Faltan argumentos para media. Usa el tabulador.");
                         return true;
                     }
@@ -140,11 +142,13 @@ public class VctMediaCommand implements CommandExecutor, TabCompleter {
                     boolean isX = isNumeric(args[4]);
                     int opacityIdx = isX ? 6 : 5;
                     String pos = isX ? args[4] + "," + args[5] : args[4];
+
                     int opacity = Integer.parseInt(args[opacityIdx]);
                     boolean overlay = Boolean.parseBoolean(args[opacityIdx + 1]);
+                    boolean useFade = args[opacityIdx + 2].equalsIgnoreCase("fadeon");
 
                     StringBuilder rest = new StringBuilder();
-                    for (int i = opacityIdx + 2; i < args.length; i++) rest.append(args[i]).append(" ");
+                    for (int i = opacityIdx + 3; i < args.length; i++) rest.append(args[i]).append(" ");
                     String rawArgs = rest.toString().trim();
 
                     String soundId = null;
@@ -159,29 +163,32 @@ public class VctMediaCommand implements CommandExecutor, TabCompleter {
                         }
                     }
 
-                    for (Player p : targets) ViciontMediaAPI.sendMedia(p, url, soundId, duration, size, pos, opacity, overlay);
+                    for (Player p : targets) ViciontMediaAPI.sendMedia(p, url, soundId, duration, size, pos, opacity, overlay, useFade);
                     sender.sendMessage(ChatColor.GREEN + "[ViciontMedia] Archivo '" + url + "' enviado exitosamente a " + targets.size() + " jugador(es).");
                     break;
 
                 case "text":
-                    if (args.length < 6) {
-                        sender.sendMessage(ChatColor.RED + "Faltan argumentos para text. Uso: /viciontmedia <jugador> text <bgColor> <duracion> <pos> <texto...>");
+                    // Verificamos que tenga los 9 argumentos mínimos
+                    if (args.length < 9) {
+                        sender.sendMessage(ChatColor.RED + "Faltan argumentos. Uso: /viciontmedia <jugador> text <size> <animacion> <bgColor> <duracion> <pos> <sync> <texto...>");
                         return true;
                     }
-                    String bgColor = args[2];
-                    int textDurationSec = Integer.parseInt(args[3]);
-                    String textPos = args[4];
+                    int textSize = Integer.parseInt(args[2]);
+                    String textAnim = args[3];
+                    String bgColor = args[4];
+                    int textDurationSec = Integer.parseInt(args[5]);
+                    String textPos = args[6];
+                    boolean textSync = Boolean.parseBoolean(args[7]);
 
-                    // Unir todo el resto del array como texto
                     StringBuilder textBuilder = new StringBuilder();
-                    for (int i = 5; i < args.length; i++) {
+                    for (int i = 8; i < args.length; i++) {
                         textBuilder.append(args[i]);
                         if (i < args.length - 1) textBuilder.append(" ");
                     }
                     String textMsg = textBuilder.toString();
 
-                    for (Player p : targets) ViciontMediaAPI.sendText(p, bgColor, textDurationSec, textPos, textMsg);
-                    sender.sendMessage(ChatColor.GREEN + "[ViciontMedia] Texto enviado exitosamente a " + targets.size() + " jugador(es).");
+                    for (Player p : targets) ViciontMediaAPI.sendText(p, textSize, textAnim, bgColor, textDurationSec, textPos, textSync, textMsg);
+                    sender.sendMessage(ChatColor.GREEN + "[ViciontMedia] Texto enviado exitosamente.");
                     break;
 
                 case "textdel":
@@ -197,7 +204,7 @@ public class VctMediaCommand implements CommandExecutor, TabCompleter {
                     String exactText = delTextBuilder.toString();
 
                     for (Player p : targets) ViciontMediaAPI.removeText(p, exactText);
-                    sender.sendMessage(ChatColor.GREEN + "[ViciontMedia] Orden de eliminar texto enviada a " + targets.size() + " jugador(es).");
+                    sender.sendMessage(ChatColor.GREEN + "[ViciontMedia] Orden de eliminar texto enviada.");
                     break;
 
                 case "ssapply":
@@ -207,7 +214,7 @@ public class VctMediaCommand implements CommandExecutor, TabCompleter {
                     }
                     String shaderToApply = args[2].toLowerCase();
                     for (Player p : targets) ViciontMediaAPI.sendShaderApply(p, shaderToApply);
-                    sender.sendMessage(ChatColor.GREEN + "[ViciontMedia] Shader '" + shaderToApply + "' aplicado a " + targets.size() + " jugador(es).");
+                    sender.sendMessage(ChatColor.GREEN + "[ViciontMedia] Shader '" + shaderToApply + "' aplicado.");
                     break;
 
                 case "ssremove":
@@ -217,11 +224,11 @@ public class VctMediaCommand implements CommandExecutor, TabCompleter {
                     }
                     String shaderToRemove = args[2].toLowerCase();
                     for (Player p : targets) ViciontMediaAPI.sendShaderRemove(p, shaderToRemove);
-                    sender.sendMessage(ChatColor.GREEN + "[ViciontMedia] Se ordenó quitar el shader '" + shaderToRemove + "' a " + targets.size() + " jugador(es).");
+                    sender.sendMessage(ChatColor.GREEN + "[ViciontMedia] Se ordenó quitar el shader '" + shaderToRemove + "'.");
                     break;
 
                 default:
-                    sender.sendMessage(ChatColor.RED + "La acción '" + action + "' no existe. Opciones: media, videofc, edit, stop, text, textdel.");
+                    sender.sendMessage(ChatColor.RED + "La acción '" + action + "' no existe. Opciones: media, videofc, edit, stop, text, textdel, ssapply, ssremove.");
                     break;
             }
         } catch (NumberFormatException ex) {
@@ -243,7 +250,6 @@ public class VctMediaCommand implements CommandExecutor, TabCompleter {
             for (Player p : Bukkit.getOnlinePlayers()) completions.add(p.getName());
         }
         else if (args.length == 2 && !args[0].equalsIgnoreCase("reload")) {
-            // Añadidos los tabuladores para text y textdel
             completions.addAll(Arrays.asList("media", "videofc", "edit", "stop", "text", "textdel", "ssapply", "ssremove"));
         }
         else if (args.length >= 3 && !args[0].equalsIgnoreCase("reload")) {
@@ -256,7 +262,8 @@ public class VctMediaCommand implements CommandExecutor, TabCompleter {
             else if (action.equals("videofc")) {
                 if (args.length == 3) completions.add("<opacity_0-100>");
                 else if (args.length == 4) completions.addAll(Arrays.asList("true", "false"));
-                else if (args.length == 5) completions.add("<url>");
+                else if (args.length == 5) completions.addAll(Arrays.asList("fadeon", "fadeoff"));
+                else if (args.length == 6) completions.add("<url>");
             }
             else if (action.equals("media")) {
                 if (args.length == 3) completions.add("<duracion_ms>");
@@ -267,10 +274,11 @@ public class VctMediaCommand implements CommandExecutor, TabCompleter {
                     int offset = isX ? 1 : 0;
                     if (args.length == 6 + offset) completions.add("<opacity_0-100>");
                     else if (args.length == 7 + offset) completions.addAll(Arrays.asList("true", "false"));
-                    else if (args.length == 8 + offset) {
+                    else if (args.length == 8 + offset) completions.addAll(Arrays.asList("fadeon", "fadeoff"));
+                    else if (args.length == 9 + offset) {
                         completions.add("<url>");
                         completions.addAll(ALL_SOUNDS);
-                    } else if (args.length == 9 + offset) completions.add("<url>");
+                    } else if (args.length == 10 + offset) completions.add("<url>");
                 }
             }
             else if (action.equals("edit")) {
@@ -286,10 +294,13 @@ public class VctMediaCommand implements CommandExecutor, TabCompleter {
                 }
             }
             else if (action.equals("text")) {
-                if (args.length == 3) completions.add("<bgColor_HEX_o_NONE>");
-                else if (args.length == 4) completions.add("<duracion_sec>");
-                else if (args.length == 5) completions.addAll(Arrays.asList("topleft", "topright", "bottomleft", "bottomright", "center"));
-                else if (args.length == 6) completions.add("<texto...>");
+                if (args.length == 3) completions.add("<size>");
+                else if (args.length == 4) completions.addAll(Arrays.asList("default", "fade", "izquierda", "derecha", "arriba", "abajo"));
+                else if (args.length == 5) completions.add("<bgColor_HEX_o_NONE>");
+                else if (args.length == 6) completions.add("<duracion_sec>");
+                else if (args.length == 7) completions.addAll(Arrays.asList("topleft", "topright", "bottomleft", "bottomright", "center"));
+                else if (args.length == 8) completions.addAll(Arrays.asList("true", "false")); // <-- Añadido el booleano para autocompletar
+                else if (args.length == 9) completions.add("<texto...>");
             }
             else if (action.equals("textdel")) {
                 if (args.length == 3) completions.addAll(ViciontMediaAPI.ACTIVE_TEXTS);
@@ -300,7 +311,7 @@ public class VctMediaCommand implements CommandExecutor, TabCompleter {
                             "none", "antialias", "art", "bits", "blobs", "blobs2", "blur", "bumpy",
                             "color_convolve", "creeper", "deconverge", "desaturate", "flip",
                             "green", "invert", "notch", "ntsc", "outline", "pencil", "phosphor",
-                            "scan_pincushion", "sobel", "spider", "wobble", "wobbleslow", "blood", "nightv"
+                            "scan_pincushion", "sobel", "spider", "wobble", "wobbleslow", "blood", "nightv", "wobblelava"
                     ));
                 }
             }
